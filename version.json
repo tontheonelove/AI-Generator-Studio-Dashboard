@@ -1,11 +1,13 @@
 {
-  "version": "4.6",
-  "release_date": "23-11-2026",
+  "version": "4.7",
+  "release_date": "01-12-2026",
   "features": [
-    "🚀 P-H3 Image",
-    "🔥 P-H3 Image Edit",
-    "🎥 VSR Upscale X2 & X4 ",
-    "🚀 PIKA H3 T2V , FL2V , REF2V",
+    "🚀 Ming Image 0.2",
+    "🔥 Ming Image 0.2 Edit",
+    "🎥 Sense Nova Image ",
+    "🚀 Added 5 Theme",
+    "⭐ Support Runpod",
+    "🛠️ Setting Menu Connection Added",
     "🌍 Link DownLoad Model Updated!",
     "❤️ Dev by TonLikeIT ติดตามอัพเดตใหม่ๆที่ Facebook"
   ]

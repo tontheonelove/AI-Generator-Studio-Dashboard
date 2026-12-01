@@ -20,3 +20,28 @@ export interface TabProps {
   onLoading: (state: LoadingState | null) => void;
   onResult: (result: ResultState | null) => void;
 }
+export interface ComfyProfile {
+  id: string;
+  name: string;
+  mode: 'local' | 'runpod';
+  host?: string;
+  port?: number;
+  input_dir?: string;
+  url?: string;
+  api_key?: string;
+}
+
+export interface ComfySettings {
+  active_id: string;
+  profiles: ComfyProfile[];
+  active?: { id: string; name: string; mode: string; http: string };
+}
+
+export interface ConnectionTestResult {
+  ok: boolean;
+  message: string;
+  name?: string;
+  mode?: string;
+  device?: string;
+  vram_total?: number;
+}

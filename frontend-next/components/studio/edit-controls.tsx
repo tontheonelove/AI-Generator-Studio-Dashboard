@@ -59,6 +59,7 @@ export function EditControls({ onLoading, onResult }: TabProps) {
   const isBodySwap = model === 'Qwen Image 2.1 Body Swap';
   const isSwapModel = isFaceSwap || isBodySwap;
   const isPH3Edit = model === 'P-H3-Image Edit';
+  const isMingEdit = model === 'Ming_Image_02_Design_Edit';   // ✅ เพิ่ม
   const isUpsamplerEdit = UPSAMPLER_EDIT_MODELS.includes(model);
 
   useEffect(() => {
@@ -73,7 +74,7 @@ export function EditControls({ onLoading, onResult }: TabProps) {
     }
   }, [model, currentModel?.needsLora]);
 
-  // ✅ Upsampler default: P-H3 เปิดเป็น default (ตรง workflow switch=true)
+  // ✅ Upsampler default: P-H3 เปิดเป็น default
   useEffect(() => {
     setUseUpsampler(model === 'P-H3-Image Edit');
   }, [model]);
@@ -127,9 +128,10 @@ export function EditControls({ onLoading, onResult }: TabProps) {
     onLoading({
       title: isFaceSwap ? 'Face Swapping...' :
              isBodySwap ? 'Body Swapping...' :
+             isMingEdit ? 'Design Editing (12 Steps)...' :
              isPH3Edit ? 'Editing with P-H3 (8 Steps)...' :
              'Editing Image...',
-      detail: 'Please wait...',
+      detail: isMingEdit ? 'Typography-aware editing...' : 'Please wait...',
     });
 
     try {
@@ -143,7 +145,7 @@ export function EditControls({ onLoading, onResult }: TabProps) {
         height: 1024,
         lora_filename: selectedLora?.filename ?? '',
         lora_strength: selectedLora?.strength ?? 0,
-        use_upsampler: isUpsamplerEdit ? useUpsampler : false,   // ✅ เพิ่ม
+        use_upsampler: isUpsamplerEdit ? useUpsampler : false,
         mode: 'edit',
         image1_filename: image1Filename,
         image2_filename: image2Filename,
@@ -210,7 +212,7 @@ export function EditControls({ onLoading, onResult }: TabProps) {
         </Select>
       </div>
 
-      {/* ✅ P-H3 Edit Info Banner */}
+      {/* P-H3 Edit Info Banner */}
       {isPH3Edit && (
         <div className="rounded-lg border border-fuchsia-700/30 bg-fuchsia-900/20 p-2.5 text-xs text-fuchsia-300">
           <span className="mr-1">🌸</span>
@@ -219,11 +221,22 @@ export function EditControls({ onLoading, onResult }: TabProps) {
         </div>
       )}
 
+      {/* ✅ Ming Design Edit Info Banner */}
+      {isMingEdit && (
+        <div className="rounded-lg border border-orange-700/30 bg-orange-900/20 p-2.5 text-xs text-orange-300">
+          <span className="mr-1">🎨</span>
+          <strong>Ming Image 0.2 Design Edit:</strong> Edit สาย Design/Typography 12 steps —
+          แก้ไขภาพพร้อมคง/เพิ่มตัวอักษรและเลย์เอาต์ | Resolution ตามรูปที่ 1 อัตโนมัติ |
+          Image 2 (optional) ใช้เป็น design reference
+        </div>
+      )}
+
       {/* Image 1 */}
       <UploadBox
         label={
           isFaceSwap ? '📷 Image 1 (Body Reference)' :
           isBodySwap ? '📷 Image 1 (Scene Reference)' :
+          isMingEdit ? '📷 Image 1 (รูปที่จะแก้ไข - บังคับ)' :
           isPH3Edit ? '📷 Image 1 (รูปที่จะแก้ไข - บังคับ)' :
           '📷 Image 1'
         }
@@ -238,6 +251,7 @@ export function EditControls({ onLoading, onResult }: TabProps) {
           label={
             isFaceSwap ? '📷 Image 2 (Head Reference)' :
             isBodySwap ? '📷 Image 2 (Body Reference)' :
+            isMingEdit ? '📷 Image 2 (Optional - Design reference)' :
             isPH3Edit ? '📷 Image 2 (Optional - reference สำหรับ Upsampler)' :
             '📷 Image 2'
           }
@@ -335,7 +349,7 @@ export function EditControls({ onLoading, onResult }: TabProps) {
         </div>
       )}
 
-      {/* ✅ Upsampler Toggle (P-H3 Edit) */}
+      {/* Upsampler Toggle (P-H3 Edit) */}
       {isUpsamplerEdit && (
         <button
           type="button"
@@ -371,6 +385,8 @@ export function EditControls({ onLoading, onResult }: TabProps) {
           <p>💡 <strong>Tip:</strong> Image 1 = รูปต้นทาง, Image 2 = รูปใบหน้าที่จะสลับมา</p>
         ) : model === 'Qwen Image 2.1 Union Control' ? (
           <p>💡 <strong>Tip:</strong> ใช้ Canny ControlNet รักษาโครงร่างรูปต้นแบบ + LoRA 8-step turbo สำหรับความเร็วสูง</p>
+        ) : isMingEdit ? (
+          <p>💡 <strong>Tip:</strong> ใส่ข้อความที่ต้องการให้เรนเดอร์ใน "quotes" และระบุตำแหน่ง (Top/Middle/Bottom) — Resolution ตามรูปที่ 1 อัตโนมัติ, Image 2 เป็น reference เสริมถ้าต้องการ</p>
         ) : isPH3Edit ? (
           <p>💡 <strong>Tip:</strong> Resolution ตามรูปที่ 1 อัตโนมัติ — รูปที่ 2 เป็นเพียง reference ให้ Upsampler เข้าใจบริบทเพิ่ม (ไม่บังคับ)</p>
         ) : isFaceSwap ? (
@@ -387,12 +403,15 @@ export function EditControls({ onLoading, onResult }: TabProps) {
         onClick={generate}
         disabled={isGenerating}
         className={`w-full bg-gradient-to-r ${
-          isPH3Edit
-            ? 'from-fuchsia-500 to-purple-600 hover:from-fuchsia-400 hover:to-purple-500'
-            : 'from-pink-500 to-orange-600 hover:from-pink-400 hover:to-orange-500'
+          isMingEdit
+            ? 'from-orange-500 to-rose-600 hover:from-orange-400 hover:to-rose-500'
+            : isPH3Edit
+              ? 'from-fuchsia-500 to-purple-600 hover:from-fuchsia-400 hover:to-purple-500'
+              : 'from-pink-500 to-orange-600 hover:from-pink-400 hover:to-orange-500'
         } ${isGenerating ? 'opacity-60 cursor-not-allowed' : ''}`}
       >
         {isGenerating ? '⏳ Processing...' :
+         isMingEdit ? '🎨 Design Edit' :
          isPH3Edit ? '🌸 Edit with P-H3' :
          isFaceSwap ? '✨ Face Swap' :
          isBodySwap ? '✨ Body Swap' :

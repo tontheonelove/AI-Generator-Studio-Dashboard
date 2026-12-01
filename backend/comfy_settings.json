@@ -1,0 +1,21 @@
+{
+  "active_id": "runpod",
+  "profiles": [
+    {
+      "id": "local",
+      "name": "Local ComfyUI",
+      "mode": "local",
+      "host": "127.0.0.1",
+      "port": 8188,
+      "input_dir": "D:/ComfyUI_windows_portable/ComfyUI/input",
+      "api_key": ""
+    },
+    {
+      "id": "runpod",
+      "name": "RunPod",
+      "mode": "runpod",
+      "url": "https://f67enhb9q7nvms-8188.proxy.runpod.net/",
+      "api_key": ""
+    }
+  ]
+}

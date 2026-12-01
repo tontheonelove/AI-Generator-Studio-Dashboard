@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
-/* 🌙 Enable dark mode class strategy for Tailwind v4 */
-@custom-variant dark (&:where(.dark, .dark *));
+/* 🌙 Enable dark mode class strategy for Tailwind v4 (รองรับทุก dark-based themes) */
+@custom-variant dark (&:where(.dark, .dark *, .midnight, .midnight *, .ocean, .ocean *, .sunset, .sunset *));
 
 @layer base {
   :root {
@@ -50,6 +50,118 @@
     --radius: 0.5rem;
   }
 
+  /* 🌌 Midnight — ดำสนิทอมม่วงน้ำเงิน (OLED-friendly) */
+  .midnight {
+    color-scheme: dark;
+    --background: 240 25% 3%;
+    --foreground: 240 20% 96%;
+    --card: 240 25% 4%;
+    --card-foreground: 240 20% 96%;
+    --popover: 240 25% 6%;
+    --popover-foreground: 240 20% 96%;
+    --primary: 240 20% 96%;
+    --primary-foreground: 240 25% 8%;
+    --secondary: 240 20% 12%;
+    --secondary-foreground: 240 20% 96%;
+    --muted: 240 20% 12%;
+    --muted-foreground: 240 15% 65%;
+    --accent: 240 20% 14%;
+    --accent-foreground: 240 20% 96%;
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 240 18% 16%;
+    --input: 240 18% 16%;
+    --ring: 245 80% 62%;
+    --radius: 0.5rem;
+
+    /* override slate palette → ทั้งแอปเปลี่ยนตามอัตโนมัติ */
+    --color-slate-50: #f4f4fb;
+    --color-slate-100: #e6e6f4;
+    --color-slate-200: #d0d0e8;
+    --color-slate-300: #a3a3c9;
+    --color-slate-400: #7c7cae;
+    --color-slate-500: #4a4a7a;
+    --color-slate-600: #2c2c55;
+    --color-slate-700: #1e1e3f;
+    --color-slate-800: #12122b;
+    --color-slate-900: #070714;
+    --color-slate-950: #020208;
+  }
+
+  /* 🌊 Ocean — เขียวอมฟ้าทะเลลึก */
+  .ocean {
+    color-scheme: dark;
+    --background: 195 60% 4%;
+    --foreground: 190 40% 96%;
+    --card: 195 55% 6%;
+    --card-foreground: 190 40% 96%;
+    --popover: 195 55% 8%;
+    --popover-foreground: 190 40% 96%;
+    --primary: 190 40% 96%;
+    --primary-foreground: 195 60% 8%;
+    --secondary: 195 40% 14%;
+    --secondary-foreground: 190 40% 96%;
+    --muted: 195 35% 15%;
+    --muted-foreground: 190 25% 68%;
+    --accent: 195 35% 17%;
+    --accent-foreground: 190 40% 96%;
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 195 30% 18%;
+    --input: 195 30% 18%;
+    --ring: 187 90% 40%;
+    --radius: 0.5rem;
+
+    --color-slate-50: #f0f9fb;
+    --color-slate-100: #e0f0f4;
+    --color-slate-200: #c0dde5;
+    --color-slate-300: #86bcc9;
+    --color-slate-400: #529aab;
+    --color-slate-500: #2e7688;
+    --color-slate-600: #1d5c6b;
+    --color-slate-700: #144855;
+    --color-slate-800: #0d3540;
+    --color-slate-900: #06222b;
+    --color-slate-950: #02141a;
+  }
+
+  /* 🌇 Sunset — มืดโทนอุ่น ส้ม/กุหลาบ */
+  .sunset {
+    color-scheme: dark;
+    --background: 12 45% 5%;
+    --foreground: 20 40% 96%;
+    --card: 12 40% 7%;
+    --card-foreground: 20 40% 96%;
+    --popover: 12 40% 9%;
+    --popover-foreground: 20 40% 96%;
+    --primary: 20 40% 96%;
+    --primary-foreground: 12 45% 9%;
+    --secondary: 12 30% 15%;
+    --secondary-foreground: 20 40% 96%;
+    --muted: 12 28% 16%;
+    --muted-foreground: 18 25% 70%;
+    --accent: 12 30% 18%;
+    --accent-foreground: 20 40% 96%;
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 12 26% 19%;
+    --input: 12 26% 19%;
+    --ring: 18 90% 55%;
+    --radius: 0.5rem;
+
+    --color-slate-50: #fbf3ee;
+    --color-slate-100: #f4e4da;
+    --color-slate-200: #e6c9b8;
+    --color-slate-300: #c99c82;
+    --color-slate-400: #a96f52;
+    --color-slate-500: #84462e;
+    --color-slate-600: #66301f;
+    --color-slate-700: #4f2418;
+    --color-slate-800: #3a1a12;
+    --color-slate-900: #24100c;
+    --color-slate-950: #170a08;
+  }
+
   body {
     background-color: hsl(var(--background));
     color: hsl(var(--foreground));
@@ -65,7 +177,7 @@
   box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
 }
 
-.dark .glass-morphism {
+:is(.dark, .midnight, .ocean, .sunset) .glass-morphism {
   background: rgba(15, 23, 42, 0.4);
   border: 1px solid rgba(30, 41, 59, 0.5);
 }
@@ -107,7 +219,7 @@
   background: rgba(100, 116, 139, 0.5);
 }
 
-.dark ::-webkit-scrollbar-thumb {
+:is(.dark, .midnight, .ocean, .sunset) ::-webkit-scrollbar-thumb {
   background: rgba(51, 65, 85, 0.5);
 }
 
@@ -133,6 +245,27 @@
 /* 🎪 Gradient Text Premium */
 .gradient-text-premium {
   background: linear-gradient(135deg, #10b981 0%, #3b82f6 50%, #8b5cf6 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.midnight .gradient-text-premium {
+  background: linear-gradient(135deg, #818cf8 0%, #c084fc 50%, #22d3ee 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.ocean .gradient-text-premium {
+  background: linear-gradient(135deg, #22d3ee 0%, #34d399 50%, #3b82f6 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.sunset .gradient-text-premium {
+  background: linear-gradient(135deg, #fb923c 0%, #f472b6 50%, #facc15 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;

@@ -1,0 +1,276 @@
+{
+  "75": {
+    "inputs": {
+      "aspect_ratio": "1:1 (Square)",
+      "megapixels": 1,
+      "multiple": 8
+    },
+    "class_type": "ResolutionSelector",
+    "_meta": {
+      "title": "Resolution Selector",
+      "cnr_id": "comfy-core",
+      "ver": "0.47.0"
+    }
+  },
+  "84": {
+    "inputs": {
+      "filename_prefix": "ComfyUI",
+      "format": "png",
+      "format.bit_depth": "8-bit",
+      "format.input_color_space": "sRGB",
+      "format.channels": "auto",
+      "images": [
+        "80:15",
+        0
+      ]
+    },
+    "class_type": "SaveImageAdvanced",
+    "_meta": {
+      "title": "Save Image (Advanced)",
+      "cnr_id": "comfy-core",
+      "ver": "0.47.0"
+    }
+  },
+  "80:40": {
+    "inputs": {
+      "text": "A retro 1950s mid-century e-commerce homepage design, full-page web layout, square canvas, vintage printed-paper aesthetic: aged cream background with fine halftone grain, slightly yellowed edges, thin dark-green hairline rules separating the sections, muted palette of deep pine green, teal, coral red-orange, warm red and off-white.\n\nTop: a full-width muted teal announcement bar with centered small uppercase serif text \"★ FREE SHIPPING ON ORDERS OVER $75 ★\", with a tiny star at each end. Below it the header, laid out on one row: on the left a horizontal menu in small dark-green uppercase condensed type reading \"NEW ARRIVALS  WOMEN  MEN  ACCESSORIES  SALE  ABOUT\"; centered, the brand block with the tiny line \"EST. ★ 2010\" above a large warm-red hand-painted script wordmark \"Timeless\" with a thin off-white outline, then \"VINTAGE\" in bold dark-green serif capitals beneath it and a small \"CLOTHING CO.\" line with flanking rules; on the right three small dark-green line icons with tiny uppercase labels \"SEARCH\", \"ACCOUNT\", \"CART\", the cart icon in coral red. A horizontal hairline rule runs under the header.\n\nHero: a large rounded rectangle panel in pale mint with a thin dark-green border, containing on the left the small uppercase line \"★ AUTHENTIC STYLES. TIMELESS YOU.\", then the word \"Vintage\" in enormous warm-red hand-painted script with a soft off-white outline and a subtle extruded shadow, then \"NEVER FADES\" in heavy dark-green serif capitals, then two lines of centered grey-green body copy \"Handpicked vintage clothing from every era. Unique pieces with a story to tell.\", then a coral ribbon-shaped button with a notched tail and small star at each end containing the uppercase text \"SHOP NEW ARRIVALS →\". On the right side of the panel: a 1950s woman in a pale yellow cardigan, plaid full skirt, sunglasses and a polka-dot headscarf standing beside a pink 1950s sedan, plus a leaning vintage roadside sign painted in red and dark green with the text \"Timeless\" in script and \"VINTAGE CLOTHING CO.\" in capitals, and a small teal starburst badge to the right reading \"SUSTAINABLE FASHION TIMELESS STYLE\" in tiny stacked uppercase type.\n\nMiddle: a centered section heading \"★ SHOP BY CATEGORY ★\" in bold dark-green uppercase with small coral stars. Beneath it a single row of five circular product medallions, each a vintage photograph inside a cream ring with a thin dark-green outline: a smiling woman in a pink dress, a man in a brown suit, a brown leather handbag, a pair of dark loafers, and a blue denim jacket. Under each medallion sits a coral ribbon banner with a notched tail holding the uppercase label \"★ DRESSES ★\", \"★ MEN ★\", \"★ ACCESSORIES ★\", \"★ SHOES ★\", \"★ OUTERWEAR ★\", each with a small green star below the ribbon.\n\nLower band: a wide pale mint panel with a thin border. Inside on the left, a woman in a green blouse playing a vinyl record on a cream and brown suitcase-style record player. On the right, a warm photograph of a small vintage storefront with a striped awning and signs reading \"Timeless\" and \"VINTAGE FINDS\". Centered between them: \"More Than Clothes,\" in dark-green hand-written script, then \"★ IT'S A LIFESTYLE ★\" in bold dark-green uppercase, then three lines of grey-green body copy \"We believe in quality, individuality, and the charm of the past. Every piece is curated with care and meant to be loved for years to come.\", then a coral ribbon button reading \"READ OUR STORY →\".\n\nFooter: a darker teal band across the bottom with a small envelope icon and the heading \"JOIN OUR MAILING LIST\" beside the line \"Get updates on new arrivals and special offers!\", three small circular social icons in the middle (facebook, instagram, pinterest) under a thin vertical hairline, a heading \"CUSTOMER CARE\" with the items \"Shipping\", \"Returns\", \"FAQ\", \"Contact Us\", and on the right \"© 2024 TIMELESS VINTAGE\" with \"All rights reserved.\" beneath it.\n\nStyle notes: authentic mid-century print advertising look, 1950s American graphic design, hand-painted script paired with condensed serif capitals, halftone photo collages cut out on flat color fields, restrained ornament from stars and thin rules, crisp legible small text, no gradients, no neon, no modern flat-UI look, no watermark, no checkerboard.",
+      "clip": [
+        "80:23",
+        0
+      ]
+    },
+    "class_type": "CLIPTextEncode",
+    "_meta": {
+      "title": "CLIP Text Encode (Prompt)",
+      "cnr_id": "comfy-core",
+      "ver": "0.47.0"
+    }
+  },
+  "80:23": {
+    "inputs": {
+      "clip_name": "ming_image_0.2_ling_mini_2.0_w4a8.safetensors",
+      "type": "qwen_image",
+      "device": "default"
+    },
+    "class_type": "CLIPLoader",
+    "_meta": {
+      "title": "Load CLIP",
+      "cnr_id": "comfy-core",
+      "ver": "0.47.0"
+    }
+  },
+  "80:1": {
+    "inputs": {
+      "unet_name": "ming_image_0.2_design_int8_convrot.safetensors",
+      "weight_dtype": "default"
+    },
+    "class_type": "UNETLoader",
+    "_meta": {
+      "title": "Load Diffusion Model",
+      "cnr_id": "comfy-core",
+      "ver": "0.47.0"
+    }
+  },
+  "80:42": {
+    "inputs": {
+      "max_shift": 1.15,
+      "base_shift": 0.5,
+      "width": [
+        "80:59",
+        0
+      ],
+      "height": [
+        "80:60",
+        0
+      ],
+      "model": [
+        "80:68",
+        0
+      ]
+    },
+    "class_type": "ModelSamplingFlux",
+    "_meta": {
+      "title": "ModelSamplingFlux",
+      "cnr_id": "comfy-core",
+      "ver": "0.47.0"
+    }
+  },
+  "80:68": {
+    "inputs": {
+      "attention": "comfy kitchen attention",
+      "model": [
+        "80:1",
+        0
+      ]
+    },
+    "class_type": "ModelAttentionBackend",
+    "_meta": {
+      "title": "Model Attention Backend",
+      "cnr_id": "comfy-core",
+      "ver": "0.47.0"
+    }
+  },
+  "80:14": {
+    "inputs": {
+      "vae_name": "ming_image_vae_bf16.safetensors"
+    },
+    "class_type": "VAELoader",
+    "_meta": {
+      "title": "Load VAE",
+      "cnr_id": "comfy-core",
+      "ver": "0.47.0"
+    }
+  },
+  "80:21": {
+    "inputs": {
+      "scheduler": "simple",
+      "steps": 12,
+      "denoise": 1,
+      "model": [
+        "80:42",
+        0
+      ]
+    },
+    "class_type": "BasicScheduler",
+    "_meta": {
+      "title": "BasicScheduler",
+      "cnr_id": "comfy-core",
+      "ver": "0.47.0"
+    }
+  },
+  "80:18": {
+    "inputs": {
+      "sampler_name": "euler"
+    },
+    "class_type": "KSamplerSelect",
+    "_meta": {
+      "title": "KSamplerSelect",
+      "cnr_id": "comfy-core",
+      "ver": "0.47.0"
+    }
+  },
+  "80:26": {
+    "inputs": {
+      "noise_seed": 43
+    },
+    "class_type": "RandomNoise",
+    "_meta": {
+      "title": "RandomNoise",
+      "cnr_id": "comfy-core",
+      "ver": "0.47.0"
+    }
+  },
+  "80:73": {
+    "inputs": {
+      "model": [
+        "80:42",
+        0
+      ],
+      "conditioning": [
+        "80:40",
+        0
+      ]
+    },
+    "class_type": "BasicGuider",
+    "_meta": {
+      "title": "Basic Guider",
+      "cnr_id": "comfy-core",
+      "ver": "0.47.0"
+    }
+  },
+  "80:41": {
+    "inputs": {
+      "width": [
+        "80:59",
+        0
+      ],
+      "height": [
+        "80:60",
+        0
+      ],
+      "batch_size": 1
+    },
+    "class_type": "EmptyLatentImage",
+    "_meta": {
+      "title": "Empty Latent Image",
+      "cnr_id": "comfy-core",
+      "ver": "0.47.0"
+    }
+  },
+  "80:59": {
+    "inputs": {
+      "value": [
+        "75",
+        0
+      ]
+    },
+    "class_type": "PrimitiveInt",
+    "_meta": {
+      "title": "width",
+      "cnr_id": "comfy-core",
+      "ver": "0.47.0"
+    }
+  },
+  "80:60": {
+    "inputs": {
+      "value": [
+        "75",
+        1
+      ]
+    },
+    "class_type": "PrimitiveInt",
+    "_meta": {
+      "title": "height",
+      "cnr_id": "comfy-core",
+      "ver": "0.47.0"
+    }
+  },
+  "80:15": {
+    "inputs": {
+      "samples": [
+        "80:3",
+        0
+      ],
+      "vae": [
+        "80:14",
+        0
+      ]
+    },
+    "class_type": "VAEDecode",
+    "_meta": {
+      "title": "VAE Decode",
+      "cnr_id": "comfy-core",
+      "ver": "0.47.0"
+    }
+  },
+  "80:3": {
+    "inputs": {
+      "noise": [
+        "80:26",
+        0
+      ],
+      "guider": [
+        "80:73",
+        0
+      ],
+      "sampler": [
+        "80:18",
+        0
+      ],
+      "sigmas": [
+        "80:21",
+        0
+      ],
+      "latent_image": [
+        "80:41",
+        0
+      ]
+    },
+    "class_type": "SamplerCustomAdvanced",
+    "_meta": {
+      "title": "SamplerCustomAdvanced",
+      "cnr_id": "comfy-core",
+      "ver": "0.47.0"
+    }
+  }
+}

@@ -50,4 +50,43 @@ export async function deleteHistoryItem(filename: string): Promise<boolean> {
   }
 }
 
+import type { ComfySettings, ComfyProfile, ConnectionTestResult } from './types';
+
+export async function loadSettings(): Promise<ComfySettings | null> {
+  try {
+    const res = await fetch(`${BACKEND_URL}/api/settings`);
+    if (!res.ok) return null;
+    return await res.json();
+  } catch { return null; }
+}
+
+export async function saveSettings(payload: { active_id?: string; profiles?: ComfyProfile[] }): Promise<boolean> {
+  try {
+    const res = await fetch(`${BACKEND_URL}/api/settings`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload),
+    });
+    return res.ok;
+  } catch { return false; }
+}
+
+export async function activateProfile(id: string): Promise<boolean> {
+  try {
+    const res = await fetch(`${BACKEND_URL}/api/settings/activate`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id }),
+    });
+    return res.ok;
+  } catch { return false; }
+}
+
+export async function testConnection(profile: ComfyProfile): Promise<ConnectionTestResult> {
+  try {
+    const res = await fetch(`${BACKEND_URL}/api/settings/test`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(profile),
+    });
+    return await res.json();
+  } catch (e: any) {
+    return { ok: false, message: String(e?.message || e) };
+  }
+}
+
 export { BACKEND_URL };

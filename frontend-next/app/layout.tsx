@@ -14,15 +14,18 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        {/* ป้องกัน flash เมื่อสลับ theme แบบถูกต้องของ Next.js */}
+        {/* ป้องกัน flash เมื่อสลับ theme (รองรับทั้ง 5 themes) */}
         <Script
           id="theme-init"
           strategy="beforeInteractive"
           dangerouslySetInnerHTML={{
             __html: `
               try {
-                const theme = localStorage.getItem('theme') || 'dark';
-                document.documentElement.classList.toggle('dark', theme === 'dark');
+                var t = localStorage.getItem('theme') || 'dark';
+                if (['light','dark','midnight','ocean','sunset'].indexOf(t) === -1) t = 'dark';
+                var el = document.documentElement;
+                el.classList.remove('light', 'dark', 'midnight', 'ocean', 'sunset');
+                el.classList.add(t);
               } catch (e) {}
             `,
           }}
@@ -31,6 +34,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="min-h-screen bg-slate-50 text-foreground antialiased dark:bg-slate-950">
         <ThemeProvider
           attribute="class"
+          themes={['light', 'dark', 'midnight', 'ocean', 'sunset']}
           defaultTheme="dark"
           enableSystem={false}
           storageKey="theme"

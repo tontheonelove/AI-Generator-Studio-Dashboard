@@ -22,6 +22,9 @@ from .comfy_client import (
     llm_stream
 )
 from .database import init_db, save_history, get_history, delete_history
+from .comfy_settings import (
+    load_settings, save_settings, get_active_connection, test_connection,
+)
 
 app = FastAPI(title="AI-Image-Generator-API")
 is_processing = False
@@ -121,6 +124,17 @@ def get_current_prompt_id():
 
 WORKFLOW_SETTINGS = {
     # === Images Models ===
+    "Ming_Image_0.2_design": {
+        "file": "workflow/image_ming_image_01_design_t2i.json",
+        "prompt_id": "80:40","prompt_key": "text","seed_id": "80:26",
+        "seed_key": "noise_seed","latent_id": "80:41","output_node_id": "84","no_lora": True,
+    },
+
+    "SenseNova_u16": {
+        "file": "workflow/image_sensenova_u16_t2i.json",
+        "prompt_id": "53","prompt_key": "value","seed_id": "7","seed_key": "value","latent_id": "6",
+        "turbo_switch_id": "34","turbo_switch_key": "value","output_node_id": "24","no_lora": True,
+    },
 
     "P-H3-Image": {
         "file": "workflow/image_p_h3_t2i.json","prompt_id": "29:24","prompt_key": "value","seed_id": "29:12",
@@ -221,6 +235,11 @@ WORKFLOW_SETTINGS = {
     },
     
     # === Edit Models ===
+    "Ming_Image_02_Design_Edit": {
+        "file": "workflow/image_ming_image_01_design_image_edit.json",
+        "prompt_id": "80:57","prompt_key": "prompt","seed_id": "80:26","seed_key": "noise_seed",
+        "image1_id": "49","image2_id": "345","disable_nodes_if_no_img2": ["345"],"output_node_id": "344","no_lora": True,
+    },
     "P-H3-Image Edit": {
         "file": "workflow/image_p_h3_image_edit.json","prompt_id": "24","prompt_key": "value","seed_id": "12",
         "seed_key": "noise_seed","image1_id": "26","image2_id": "30","disable_nodes_if_no_img2": ["30"],
@@ -601,56 +620,115 @@ def get_loras(model_name: str):
     loras = config.get(model_name, [])
     return {"loras": loras}
 
-# === Upload Endpoints ===
+# === Settings Endpoints ===
+class SettingsPayload(BaseModel):
+    active_id: str | None = None
+    profiles: list[dict] | None = None
+
+
+@app.get("/api/settings")
+def api_get_settings():
+    data = load_settings()
+    conn = get_active_connection()
+    return {
+        "active_id": data["active_id"],
+        "profiles": data["profiles"],
+        "active": {"id": conn["id"], "name": conn["name"], "mode": conn["mode"], "http": conn["http"]},
+    }
+
+
+@app.post("/api/settings")
+def api_save_settings(payload: SettingsPayload):
+    data = load_settings()
+    if payload.profiles is not None:
+        data["profiles"] = payload.profiles
+    if payload.active_id:
+        data["active_id"] = payload.active_id
+    ids = [p["id"] for p in data["profiles"]]
+    if data["active_id"] not in ids:
+        data["active_id"] = ids[0] if ids else "local"
+    save_settings(data)
+    return {"success": True, "active_id": data["active_id"]}
+
+
+@app.post("/api/settings/test")
+def api_test_settings(profile: dict):
+    return test_connection(profile)
+
+
+@app.post("/api/settings/activate")
+def api_activate_settings(payload: dict):
+    pid = payload.get("id")
+    data = load_settings()
+    if pid not in [p["id"] for p in data["profiles"]]:
+        raise HTTPException(status_code=404, detail="Profile not found")
+    data["active_id"] = pid
+    save_settings(data)
+    return {"success": True, "active_id": pid}
+
+# === Upload Endpoints (local write / remote HTTP) ===
+async def _store_upload(file: UploadFile, prefix: str):
+    content = await file.read()
+    if len(content) == 0:
+        raise HTTPException(status_code=400, detail="Uploaded file is empty")
+    timestamp = int(time.time())
+    clean_name = re.sub(r'[^\w\-.]', '_', file.filename)
+    safe_filename = f"{prefix}_{timestamp}_{clean_name}"
+    conn = get_active_connection()
+
+    if conn["mode"] == "local":
+        input_dir = conn["input_dir"] or COMFYUI_INPUT_DIR
+        os.makedirs(input_dir, exist_ok=True)
+        with open(os.path.join(input_dir, safe_filename), "wb") as f:
+            f.write(content)
+        print(f"[Upload] ✅ local: {safe_filename} ({len(content)} bytes)")
+        return safe_filename
+
+    # remote (RunPod): upload via ComfyUI HTTP
+    try:
+        r = requests.post(
+            conn["http"] + "/upload/image",
+            headers=conn["headers"],
+            files={"image": (safe_filename, content, "application/octet-stream")},
+            data={"type": "input", "subfolder": "", "overwrite": "true"},
+            timeout=180,
+        )
+        r.raise_for_status()
+        name = r.json().get("name", safe_filename)
+        print(f"[Upload] ✅ remote: {name} ({len(content)} bytes)")
+        return name
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Remote upload failed: {e}")
+
+
 @app.post("/api/upload-image")
 async def upload_image(file: UploadFile = File(...)):
     try:
-        timestamp = int(time.time())
-        clean_name = re.sub(r'[^\w\-.]', '_', file.filename)
-        safe_filename = f"web_{timestamp}_{clean_name}"
-        filepath = os.path.join(COMFYUI_INPUT_DIR, safe_filename)
-        if not os.path.exists(COMFYUI_INPUT_DIR):
-            raise HTTPException(status_code=500, detail=f"ComfyUI input folder not found: {COMFYUI_INPUT_DIR}")
-        content = await file.read()
-        if len(content) == 0:
-            raise HTTPException(status_code=400, detail="Uploaded file is empty")
-        with open(filepath, "wb") as f:
-            f.write(content)
-        print(f"[Upload Image] ✅ Saved: {safe_filename} ({len(content)} bytes)")
-        return {"filename": safe_filename}
-    except HTTPException: raise
+        return {"filename": await _store_upload(file, "web")}
+    except HTTPException:
+        raise
     except Exception as e:
-        print(f"[Upload ERROR] {str(e)}")
-        raise HTTPException(status_code=500, detail=f"Upload failed: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Upload failed: {e}")
+
 
 @app.post("/api/upload-video")
 async def upload_video(file: UploadFile = File(...)):
     try:
-        timestamp = int(time.time())
-        clean_name = re.sub(r'[^\w\-.]', '_', file.filename)
-        safe_filename = f"video_{timestamp}_{clean_name}"
-        filepath = os.path.join(COMFYUI_INPUT_DIR, safe_filename)
-        content = await file.read()
-        if len(content) == 0: raise HTTPException(status_code=400, detail="Uploaded file is empty")
-        with open(filepath, "wb") as f: f.write(content)
-        print(f"[Upload Video] ✅ Saved: {safe_filename} ({len(content)} bytes)")
-        return {"filename": safe_filename}
-    except HTTPException: raise
-    except Exception as e: raise HTTPException(status_code=500, detail=f"Upload failed: {str(e)}")
+        return {"filename": await _store_upload(file, "video")}
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Upload failed: {e}")
+
 
 @app.post("/api/upload-audio")
 async def upload_audio(file: UploadFile = File(...)):
     try:
-        timestamp = int(time.time())
-        clean_name = re.sub(r'[^\w\-.]', '_', file.filename)
-        safe_filename = f"audio_{timestamp}_{clean_name}"
-        filepath = os.path.join(COMFYUI_INPUT_DIR, safe_filename)
-        content = await file.read()
-        if len(content) == 0: raise HTTPException(status_code=400, detail="Uploaded file is empty")
-        with open(filepath, "wb") as f: f.write(content)
-        return {"filename": safe_filename}
-    except HTTPException: raise
-    except Exception as e: raise HTTPException(status_code=500, detail=f"Upload failed: {str(e)}")
+        return {"filename": await _store_upload(file, "audio")}
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Upload failed: {e}")
 
 # === SSE Stream Endpoints ===
 @app.post("/api/generate-stream")
@@ -1087,19 +1165,14 @@ def generate_image_endpoint(req: GenerationRequest):
 # ==========================================
 @app.post("/api/cancel")
 async def cancel_generation():
-    """
-    หยุด job ที่กำลังรันอยู่ใน ComfyUI
-    1) ส่ง /interrupt → หยุด node ที่กำลังประมวลผลทันที
-    2) ลบ job ออกจาก queue → กันรันต่อถ้ายังไม่เริ่ม
-    3) reset is_processing + เคลียร์ prompt_id → กันระบบค้าง "System busy"
-    """
     global is_processing
     pid = get_current_prompt_id()
+    conn = get_active_connection()
+    base, hdr = conn["http"], conn["headers"]
     result = {"cancelled": False, "prompt_id": pid, "message": ""}
 
-    # 1) Interrupt ComfyUI (หยุด node ที่กำลังรัน)
     try:
-        r = requests.post(f"http://{COMFYUI_SERVER}/interrupt", timeout=5)
+        r = requests.post(base + "/interrupt", headers=hdr, timeout=5)
         if r.status_code in (200, 204):
             result["cancelled"] = True
             result["message"] = "Interrupt sent"
@@ -1108,17 +1181,15 @@ async def cancel_generation():
     except Exception as e:
         result["message"] = f"Failed to interrupt: {e}"
 
-    # 2) ลบ job ออกจาก queue (กันรันต่อ)
     if pid:
         try:
-            requests.post(f"http://{COMFYUI_SERVER}/queue", json={"delete": [pid]}, timeout=5)
+            requests.post(base + "/queue", json={"delete": [pid]}, headers=hdr, timeout=5)
         except Exception as e:
             print(f"[Cancel] ⚠️ Failed to remove from queue: {e}")
 
-    # 3) reset state สำคัญมาก! ไม่งั้นระบบจะค้าง busy ตลอด
     is_processing = False
     set_current_prompt_id(None)
-    print(f"[Cancel] 🛑 Cancelled job: {pid} | is_processing reset to False")
+    print(f"[Cancel] 🛑 Cancelled job: {pid} on {conn['name']} | is_processing reset")
     return result
 
 

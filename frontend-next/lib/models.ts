@@ -1,5 +1,5 @@
 export const IMAGE_MODELS = [
-  'P-H3-Image','Minimax H3 Image','Moss Image SFT','Flux3 Klein Image Distilled (16Step)','Flux3 Klein Image Base (50Step)',
+  'Ming_Image_0.2_design','SenseNova_u16','P-H3-Image','Minimax H3 Image','Moss Image SFT','Flux3 Klein Image Distilled (16Step)','Flux3 Klein Image Base (50Step)',
   'Qwen Image 2.1 Turbo 8 Step','Qwen Image 2.1','Qwen Image 2.1 (NSFW)','Krea2 Turbo', 'Ideogram 4',
   'Boogu Image Turbo', 'Z-image x PID4K',
   'Z-Image Turbo', 'Z-Image Turbo-GGUF', 'Flux 2 Klein-GGUF',
@@ -75,6 +75,16 @@ export const TOOLS_MODELS = [
 ];
 
 export const EDIT_MODELS = [
+  {
+    value: 'Ming_Image_02_Design_Edit',
+    label: '🎨 Ming Image 0.2 Design Edit',
+    needsImage2: true,
+    image2Required: false,
+    needsLora: false,
+    promptLabel: '📝 Edit Instruction',
+    promptRows: 4,
+    promptPlaceholder: 'Describe the edit... e.g., add a headline "SALE 50%" at the top, keep the layout and printed style...',
+  },
   {
     value: 'P-H3-Image Edit',
     label: '🌸 P-H3-Image Edit (8-Step)',

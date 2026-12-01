@@ -1,0 +1,674 @@
+{
+  "1": {
+    "inputs": {
+      "ckpt_name": "sensenova_u1.6_8b_mot_int8_convrot.safetensors"
+    },
+    "class_type": "CheckpointLoaderSimple",
+    "_meta": {
+      "title": "Load Checkpoint",
+      "cnr_id": "comfy-core",
+      "ver": "0.47.0"
+    }
+  },
+  "4": {
+    "inputs": {
+      "text": [
+        "53",
+        0
+      ],
+      "clip": [
+        "1",
+        1
+      ]
+    },
+    "class_type": "CLIPTextEncode",
+    "_meta": {
+      "title": "CLIP Text Encode (Positive)",
+      "cnr_id": "comfy-core",
+      "ver": "0.47.0"
+    }
+  },
+  "5": {
+    "inputs": {
+      "text": "",
+      "clip": [
+        "1",
+        1
+      ]
+    },
+    "class_type": "CLIPTextEncode",
+    "_meta": {
+      "title": "CLIP Text Encode (Negative)",
+      "cnr_id": "comfy-core",
+      "ver": "0.47.0"
+    }
+  },
+  "6": {
+    "inputs": {
+      "width": [
+        "42",
+        0
+      ],
+      "height": [
+        "42",
+        1
+      ],
+      "batch_size": 1
+    },
+    "class_type": "EmptyHiDreamO1LatentImage",
+    "_meta": {
+      "title": "Empty HiDream-O1 Latent Image",
+      "cnr_id": "comfy-core",
+      "ver": "0.47.0"
+    }
+  },
+  "7": {
+    "inputs": {
+      "value": 42
+    },
+    "class_type": "PrimitiveInt",
+    "_meta": {
+      "title": "Int (Seed)",
+      "cnr_id": "comfy-core",
+      "ver": "0.47.0"
+    }
+  },
+  "9": {
+    "inputs": {
+      "mode": "simple",
+      "mode.num_iterations": 5,
+      "cache_iterations": false,
+      "initial_iteration_value": [
+        "44",
+        0
+      ]
+    },
+    "class_type": "StartLoop",
+    "_meta": {
+      "title": "Start Loop",
+      "cnr_id": "comfy-core",
+      "ver": "0.47.0"
+    }
+  },
+  "10": {
+    "inputs": {
+      "index": 0,
+      "list": [
+        "9",
+        4
+      ]
+    },
+    "class_type": "GetItemFromList",
+    "_meta": {
+      "title": "Get Item From List (Positive)",
+      "cnr_id": "comfy-core",
+      "ver": "0.47.0"
+    }
+  },
+  "11": {
+    "inputs": {
+      "index": 1,
+      "list": [
+        "9",
+        4
+      ]
+    },
+    "class_type": "GetItemFromList",
+    "_meta": {
+      "title": "Get Item From List (Negative)",
+      "cnr_id": "comfy-core",
+      "ver": "0.47.0"
+    }
+  },
+  "12": {
+    "inputs": {
+      "index": 2,
+      "list": [
+        "9",
+        4
+      ]
+    },
+    "class_type": "GetItemFromList",
+    "_meta": {
+      "title": "Get Item From List (Previous latent)",
+      "cnr_id": "comfy-core",
+      "ver": "0.47.0"
+    }
+  },
+  "14": {
+    "inputs": {
+      "task": "self-correction",
+      "max_tokens": 1024,
+      "conditioning": [
+        "10",
+        0
+      ],
+      "clip": [
+        "1",
+        1
+      ],
+      "negative": [
+        "11",
+        0
+      ],
+      "task.samples": [
+        "48",
+        0
+      ]
+    },
+    "class_type": "SenseNovaConditioning",
+    "_meta": {
+      "title": "SenseNova Conditioning",
+      "cnr_id": "comfy-core",
+      "ver": "0.47.0"
+    }
+  },
+  "15": {
+    "inputs": {
+      "expression": "a + b",
+      "values.a": [
+        "9",
+        0
+      ],
+      "values.b": [
+        "7",
+        0
+      ]
+    },
+    "class_type": "ComfyMathExpression",
+    "_meta": {
+      "title": "Seed per iteration",
+      "cnr_id": "comfy-core",
+      "ver": "0.47.0"
+    }
+  },
+  "16": {
+    "inputs": {
+      "seed": [
+        "15",
+        1
+      ],
+      "steps": [
+        "47",
+        0
+      ],
+      "cfg": [
+        "40",
+        0
+      ],
+      "sampler_name": "euler",
+      "scheduler": "simple",
+      "denoise": 1,
+      "model": [
+        "41",
+        0
+      ],
+      "positive": [
+        "14",
+        0
+      ],
+      "negative": [
+        "14",
+        2
+      ],
+      "latent_image": [
+        "6",
+        0
+      ]
+    },
+    "class_type": "KSampler",
+    "_meta": {
+      "title": "KSampler",
+      "cnr_id": "comfy-core",
+      "ver": "0.47.0"
+    }
+  },
+  "20": {
+    "inputs": {
+      "accumulate": false,
+      "output_value": [
+        "46",
+        0
+      ],
+      "next_iteration_value": [
+        "46",
+        0
+      ],
+      "terminations.termination0": [
+        "14",
+        1
+      ]
+    },
+    "class_type": "EndLoop",
+    "_meta": {
+      "title": "End Loop",
+      "cnr_id": "comfy-core",
+      "ver": "0.47.0"
+    }
+  },
+  "21": {
+    "inputs": {
+      "index": 0,
+      "list": [
+        "20",
+        0
+      ]
+    },
+    "class_type": "GetItemFromList",
+    "_meta": {
+      "title": "Final conditioning",
+      "cnr_id": "comfy-core",
+      "ver": "0.47.0"
+    }
+  },
+  "22": {
+    "inputs": {
+      "index": 2,
+      "list": [
+        "20",
+        0
+      ]
+    },
+    "class_type": "GetItemFromList",
+    "_meta": {
+      "title": "Final latent",
+      "cnr_id": "comfy-core",
+      "ver": "0.47.0"
+    }
+  },
+  "23": {
+    "inputs": {
+      "clip": [
+        "1",
+        1
+      ],
+      "conditioning": [
+        "21",
+        0
+      ],
+      "samples": [
+        "22",
+        0
+      ]
+    },
+    "class_type": "SenseNovaInterleaveDecode",
+    "_meta": {
+      "title": "SenseNova Interleave Decode",
+      "cnr_id": "comfy-core",
+      "ver": "0.47.0"
+    }
+  },
+  "24": {
+    "inputs": {
+      "filename_prefix": "image_sensenova_u16_t2i",
+      "images": [
+        "74",
+        0
+      ]
+    },
+    "class_type": "SaveImage",
+    "_meta": {
+      "title": "Save Image",
+      "cnr_id": "comfy-core",
+      "ver": "0.47.0"
+    }
+  },
+  "27": {
+    "inputs": {
+      "lora_name": "sensenova_u1.6_8b_mot_8step_lora_bf16.safetensors",
+      "strength_model": 1,
+      "model": [
+        "1",
+        0
+      ]
+    },
+    "class_type": "LoraLoaderModelOnly",
+    "_meta": {
+      "title": "Load LoRA",
+      "cnr_id": "comfy-core",
+      "ver": "0.47.0"
+    }
+  },
+  "29": {
+    "inputs": {
+      "positive": [
+        "4",
+        0
+      ],
+      "negative": [
+        "5",
+        0
+      ]
+    },
+    "class_type": "HiDreamO1ReferenceImages",
+    "_meta": {
+      "title": "HiDream-O1 Reference Images",
+      "cnr_id": "comfy-core",
+      "ver": "0.47.0"
+    }
+  },
+  "34": {
+    "inputs": {
+      "value": false
+    },
+    "class_type": "PrimitiveBoolean",
+    "_meta": {
+      "title": "Turbo Mode?",
+      "cnr_id": "comfy-core",
+      "ver": "0.47.0"
+    }
+  },
+  "35": {
+    "inputs": {
+      "value": 8
+    },
+    "class_type": "PrimitiveInt",
+    "_meta": {
+      "title": "Int (Steps)",
+      "cnr_id": "comfy-core",
+      "ver": "0.47.0"
+    }
+  },
+  "36": {
+    "inputs": {
+      "value": 50
+    },
+    "class_type": "PrimitiveInt",
+    "_meta": {
+      "title": "Int (Setps)",
+      "cnr_id": "comfy-core",
+      "ver": "0.47.0"
+    }
+  },
+  "37": {
+    "inputs": {
+      "value": 4
+    },
+    "class_type": "PrimitiveFloat",
+    "_meta": {
+      "title": "Float (CFG)",
+      "cnr_id": "comfy-core",
+      "ver": "0.47.0"
+    }
+  },
+  "38": {
+    "inputs": {
+      "value": 1
+    },
+    "class_type": "PrimitiveFloat",
+    "_meta": {
+      "title": "Float (CFG)",
+      "cnr_id": "comfy-core",
+      "ver": "0.47.0"
+    }
+  },
+  "40": {
+    "inputs": {
+      "switch": [
+        "34",
+        0
+      ],
+      "on_false": [
+        "37",
+        0
+      ],
+      "on_true": [
+        "38",
+        0
+      ]
+    },
+    "class_type": "ComfySwitchNode",
+    "_meta": {
+      "title": "If/Else Switch (cfg)",
+      "cnr_id": "comfy-core",
+      "ver": "0.47.0"
+    }
+  },
+  "41": {
+    "inputs": {
+      "switch": [
+        "34",
+        0
+      ],
+      "on_false": [
+        "1",
+        0
+      ],
+      "on_true": [
+        "27",
+        0
+      ]
+    },
+    "class_type": "ComfySwitchNode",
+    "_meta": {
+      "title": "If/Else Switch (Model)",
+      "cnr_id": "comfy-core",
+      "ver": "0.47.0"
+    }
+  },
+  "42": {
+    "inputs": {
+      "aspect_ratio": "4:3 (Standard)",
+      "megapixels": 4,
+      "multiple": 32
+    },
+    "class_type": "ResolutionSelector",
+    "_meta": {
+      "title": "Resolution Selector",
+      "cnr_id": "comfy-core",
+      "ver": "0.47.0"
+    }
+  },
+  "44": {
+    "inputs": {
+      "inputs.input0": [
+        "29",
+        0
+      ],
+      "inputs.input1": [
+        "29",
+        1
+      ]
+    },
+    "class_type": "CreateList",
+    "_meta": {
+      "title": "Create List",
+      "cnr_id": "comfy-core",
+      "ver": "0.47.0"
+    }
+  },
+  "45": {
+    "inputs": {
+      "switch": [
+        "14",
+        3
+      ],
+      "on_true": [
+        "16",
+        0
+      ]
+    },
+    "class_type": "ComfySwitchNode",
+    "_meta": {
+      "title": "If/Else Switch",
+      "cnr_id": "comfy-core",
+      "ver": "0.47.0"
+    }
+  },
+  "46": {
+    "inputs": {
+      "inputs.input0": [
+        "14",
+        0
+      ],
+      "inputs.input1": [
+        "14",
+        2
+      ],
+      "inputs.input2": [
+        "45",
+        0
+      ]
+    },
+    "class_type": "CreateList",
+    "_meta": {
+      "title": "Create List",
+      "cnr_id": "comfy-core",
+      "ver": "0.47.0"
+    }
+  },
+  "47": {
+    "inputs": {
+      "switch": [
+        "34",
+        0
+      ],
+      "on_false": [
+        "36",
+        0
+      ],
+      "on_true": [
+        "35",
+        0
+      ]
+    },
+    "class_type": "ComfySwitchNode",
+    "_meta": {
+      "title": "If/Else Switch (steps)",
+      "cnr_id": "comfy-core",
+      "ver": "0.47.0"
+    }
+  },
+  "48": {
+    "inputs": {
+      "switch": [
+        "9",
+        1
+      ],
+      "on_false": [
+        "12",
+        0
+      ]
+    },
+    "class_type": "ComfySwitchNode",
+    "_meta": {
+      "title": "If/Else Switch (Previous latent)",
+      "cnr_id": "comfy-core",
+      "ver": "0.47.0"
+    }
+  },
+  "53": {
+    "inputs": {
+      "value": "主体：\n20代の成人女性。中央下に立つ人物。顔を少し下へ伏せ、腰をわずかに横へずらし、両腕を頭上へ伸ばす。広い青空が上半分を占める。\n\n人物・表情：\n小さな卵形顔、細い顎、伏せたまつ毛と細眉、小ぶりの鼻、軽く閉じた淡い桃色の唇。穏やかな表情。肩までのブラウンの波髪、透ける前髪。毛先は首の両側へまとまる。明るい肌、空と海の逆光で顔は少し落ち着いた明るさ。画面左から腕と髪の縁に白い日射。\n\n服装・ポーズ：\n薄く透ける白い半袖のリブ短丈トップを淡い水着の上に重ねる。黒い両脇結びのビキニボトム。小さな金色ハートのネックレスと両手首の細い金色ブレスレット。両腕を耳の両側で高く伸ばし、頭上で手を組んで手首を曲げる。両脚は近く置いた立位で、太腿途中まで見え足先は外。\n\n背景・光：\n砂浜と浅い波が手前から奥へ横に重なる。左奥に低い岬、水平線は画面中央付近。左上に白く輝く太陽、淡い青空に広い空白。\n\n構図・カメラ：\n正面の目線付近、縦3対4。手を上げても頭上に空の大きな余白、下は腿で切る。人物を比較的小さく置き、海面の光と空を広く見せる。\n\n質感・スタイル：\n自然な海辺の昼写真調。白い日差しと青い海空、濡れた砂の細かな反射。人物の肌と影は柔らかく、全体は少し淡いコントラスト。"
+    },
+    "class_type": "PrimitiveStringMultiline",
+    "_meta": {
+      "title": "Text (System Prompt - Text to Image)",
+      "cnr_id": "comfy-core",
+      "ver": "0.47.0"
+    }
+  },
+  "60": {
+    "inputs": {
+      "value": false
+    },
+    "class_type": "PrimitiveBoolean",
+    "_meta": {
+      "title": "Boolean(Enable PE)",
+      "cnr_id": "comfy-core",
+      "ver": "0.47.0"
+    }
+  },
+  "67": {
+    "inputs": {
+      "seed": [
+        "7",
+        0
+      ],
+      "steps": [
+        "47",
+        0
+      ],
+      "cfg": [
+        "40",
+        0
+      ],
+      "sampler_name": "euler",
+      "scheduler": "simple",
+      "denoise": 1,
+      "model": [
+        "41",
+        0
+      ],
+      "positive": [
+        "4",
+        0
+      ],
+      "negative": [
+        "5",
+        0
+      ],
+      "latent_image": [
+        "6",
+        0
+      ]
+    },
+    "class_type": "KSampler",
+    "_meta": {
+      "title": "KSampler",
+      "cnr_id": "comfy-core",
+      "ver": "0.47.0"
+    }
+  },
+  "69": {
+    "inputs": {
+      "samples": [
+        "67",
+        0
+      ],
+      "vae": [
+        "1",
+        2
+      ]
+    },
+    "class_type": "VAEDecode",
+    "_meta": {
+      "title": "VAE Decode",
+      "cnr_id": "comfy-core",
+      "ver": "0.47.0"
+    }
+  },
+  "74": {
+    "inputs": {
+      "switch": [
+        "75",
+        0
+      ],
+      "on_false": [
+        "69",
+        0
+      ],
+      "on_true": [
+        "23",
+        1
+      ]
+    },
+    "class_type": "ComfySwitchNode",
+    "_meta": {
+      "title": "If/Else Switch",
+      "cnr_id": "comfy-core",
+      "ver": "0.47.0"
+    }
+  },
+  "75": {
+    "inputs": {
+      "value": true
+    },
+    "class_type": "PrimitiveBoolean",
+    "_meta": {
+      "title": "Boolean (Self-Correction)",
+      "cnr_id": "comfy-core",
+      "ver": "0.47.0"
+    }
+  }
+}

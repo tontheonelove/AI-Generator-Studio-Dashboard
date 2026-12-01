@@ -4,10 +4,12 @@
 
 ---
 
-## 🚀 Version 4.6 (23-11-26) UPDATE ***  
-  - 🚀 P H3 Image & EDIT
-  - 🔥 Relay VSR Video Upscale X2 , X4
-  - 🎥 Pika H3 Flex T2V , FL2V , REF2V
+## 🚀 Version 4.7 (01-12-26) UPDATE ***  
+  - 🖼️ Ming Design 0.2 Image & EDIT
+  - 🔥 Sense Nova Image
+  - ⭐ Added 5 Theme
+  - 🎉 Support RUNPOD 
+  - 🛠️ Added Setting Connection Menu
 ---
 <img src=ex2.png/>
 

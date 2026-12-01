@@ -2,6 +2,30 @@
 
 --------------------------------------------------------------------------------------
 
+Ming-Image 0.2 Design
+
+[ ming_image_0.2_design_int8 ] =>วางไฟล์ที่ /model/diffusion_models
+https://huggingface.co/Comfy-Org/Ming-Image/resolve/main/diffusion_models/ming_image_0.2_design_int8_convrot.safetensors
+
+[ ming_image_0.2_ling_mini_2.0 ]  =>วางไฟล์ที่ /model/textencoders
+https://huggingface.co/Comfy-Org/Ming-Image/resolve/main/text_encoders/ming_image_0.2_ling_mini_2.0_w4a8.safetensors
+
+[ ming_image_vae ]  => วางไฟล์ที่ /model/vae
+https://huggingface.co/Comfy-Org/Ming-Image/resolve/main/vae/ming_image_vae_bf16.safetensors
+
+--------------------------------------------------------------------------------------
+
+SenseNova-U1 
+
+[ sensenova_u1.6_8b_mot_int8 ]   =>วางไฟล์ที่ /model/checkpoints
+https://huggingface.co/Comfy-Org/SenseNova-U1/resolve/main/checkpoints/sensenova_u1.6_8b_mot_int8_convrot.safetensors
+
+[ sensenova_u1.6_8b_mot_8step_lora ] วางไฟล์ที่ /model/loras
+https://huggingface.co/Comfy-Org/SenseNova-U1/resolve/main/loras/sensenova_u1.6_8b_mot_8step_lora_bf16.safetensors
+
+
+--------------------------------------------------------------------------------------
+
 P-H3- Image & EDIT  ใช้ Model ร่วมกัน
 
 [ minimax_h3_fl2va_pruned ]   =>วางไฟล์ที่ /model/diffusion_models

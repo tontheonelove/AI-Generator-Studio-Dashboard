@@ -1,0 +1,313 @@
+{
+  "49": {
+    "inputs": {
+      "image": "yellow_arch_daisy_field.png"
+    },
+    "class_type": "LoadImage",
+    "_meta": {
+      "title": "Load Image",
+      "cnr_id": "comfy-core",
+      "ver": "0.47.0"
+    }
+  },
+  "81": {
+    "inputs": {
+      "image": [
+        "49",
+        0
+      ]
+    },
+    "class_type": "GetImageSize",
+    "_meta": {
+      "title": "Get Image Size",
+      "cnr_id": "comfy-core",
+      "ver": "0.47.0"
+    }
+  },
+  "344": {
+    "inputs": {
+      "filename_prefix": "Ming_Image",
+      "format": "png",
+      "format.bit_depth": "8-bit",
+      "format.input_color_space": "sRGB",
+      "format.channels": "auto",
+      "images": [
+        "80:15",
+        0
+      ]
+    },
+    "class_type": "SaveImageAdvanced",
+    "_meta": {
+      "title": "Save Image (Advanced)",
+      "cnr_id": "comfy-core",
+      "ver": "0.47.0"
+    }
+  },
+  "345": {
+    "inputs": {
+      "image": "example.png"
+    },
+    "class_type": "LoadImage",
+    "_meta": {
+      "title": "Load Image",
+      "cnr_id": "comfy-core",
+      "ver": "0.47.0"
+    }
+  },
+  "80:1": {
+    "inputs": {
+      "unet_name": "ming_image_0.2_design_int8_convrot.safetensors",
+      "weight_dtype": "default"
+    },
+    "class_type": "UNETLoader",
+    "_meta": {
+      "title": "Load Diffusion Model",
+      "cnr_id": "comfy-core",
+      "ver": "0.47.0"
+    }
+  },
+  "80:14": {
+    "inputs": {
+      "vae_name": "ming_image_vae_bf16.safetensors"
+    },
+    "class_type": "VAELoader",
+    "_meta": {
+      "title": "Load VAE",
+      "cnr_id": "comfy-core",
+      "ver": "0.47.0"
+    }
+  },
+  "80:57": {
+    "inputs": {
+      "prompt": "",
+      "clip": [
+        "80:23",
+        0
+      ],
+      "images.image_1": [
+        "49",
+        0
+      ],
+      "images.image_2": [
+        "345",
+        0
+      ],
+      "vae": [
+        "80:14",
+        0
+      ]
+    },
+    "class_type": "TextEncodeMingImageEdit",
+    "_meta": {
+      "title": "Text Encode Ming Image Edit",
+      "cnr_id": "comfy-core",
+      "ver": "0.47.0"
+    }
+  },
+  "80:23": {
+    "inputs": {
+      "clip_name": "ming_image_0.2_ling_mini_2.0_w4a8.safetensors",
+      "type": "qwen_image",
+      "device": "default"
+    },
+    "class_type": "CLIPLoader",
+    "_meta": {
+      "title": "Load CLIP",
+      "cnr_id": "comfy-core",
+      "ver": "0.47.0"
+    }
+  },
+  "80:42": {
+    "inputs": {
+      "max_shift": 1.15,
+      "base_shift": 0.5,
+      "width": [
+        "80:78",
+        0
+      ],
+      "height": [
+        "80:79",
+        0
+      ],
+      "model": [
+        "80:68",
+        0
+      ]
+    },
+    "class_type": "ModelSamplingFlux",
+    "_meta": {
+      "title": "ModelSamplingFlux",
+      "cnr_id": "comfy-core",
+      "ver": "0.47.0"
+    }
+  },
+  "80:68": {
+    "inputs": {
+      "attention": "comfy kitchen attention",
+      "model": [
+        "80:1",
+        0
+      ]
+    },
+    "class_type": "ModelAttentionBackend",
+    "_meta": {
+      "title": "Model Attention Backend",
+      "cnr_id": "comfy-core",
+      "ver": "0.47.0"
+    }
+  },
+  "80:21": {
+    "inputs": {
+      "scheduler": "simple",
+      "steps": 12,
+      "denoise": 1,
+      "model": [
+        "80:42",
+        0
+      ]
+    },
+    "class_type": "BasicScheduler",
+    "_meta": {
+      "title": "BasicScheduler",
+      "cnr_id": "comfy-core",
+      "ver": "0.47.0"
+    }
+  },
+  "80:26": {
+    "inputs": {
+      "noise_seed": 247081603831298
+    },
+    "class_type": "RandomNoise",
+    "_meta": {
+      "title": "RandomNoise",
+      "cnr_id": "comfy-core",
+      "ver": "0.47.0"
+    }
+  },
+  "80:41": {
+    "inputs": {
+      "width": [
+        "80:78",
+        0
+      ],
+      "height": [
+        "80:79",
+        0
+      ],
+      "batch_size": 1
+    },
+    "class_type": "EmptyLatentImage",
+    "_meta": {
+      "title": "Empty Latent Image",
+      "cnr_id": "comfy-core",
+      "ver": "0.47.0"
+    }
+  },
+  "80:75": {
+    "inputs": {
+      "s_noise": 1.02,
+      "s_noise_end": 1,
+      "noise_clip_std": 0
+    },
+    "class_type": "SamplerLCM",
+    "_meta": {
+      "title": "SamplerLCM",
+      "cnr_id": "comfy-core",
+      "ver": "0.47.0"
+    }
+  },
+  "80:76": {
+    "inputs": {
+      "model": [
+        "80:42",
+        0
+      ],
+      "conditioning": [
+        "80:57",
+        0
+      ]
+    },
+    "class_type": "BasicGuider",
+    "_meta": {
+      "title": "Basic Guider",
+      "cnr_id": "comfy-core",
+      "ver": "0.47.0"
+    }
+  },
+  "80:78": {
+    "inputs": {
+      "value": [
+        "81",
+        0
+      ]
+    },
+    "class_type": "PrimitiveInt",
+    "_meta": {
+      "title": "Int (Width)",
+      "cnr_id": "comfy-core",
+      "ver": "0.47.0"
+    }
+  },
+  "80:79": {
+    "inputs": {
+      "value": [
+        "81",
+        1
+      ]
+    },
+    "class_type": "PrimitiveInt",
+    "_meta": {
+      "title": "Int",
+      "cnr_id": "comfy-core",
+      "ver": "0.47.0"
+    }
+  },
+  "80:3": {
+    "inputs": {
+      "noise": [
+        "80:26",
+        0
+      ],
+      "guider": [
+        "80:76",
+        0
+      ],
+      "sampler": [
+        "80:75",
+        0
+      ],
+      "sigmas": [
+        "80:21",
+        0
+      ],
+      "latent_image": [
+        "80:41",
+        0
+      ]
+    },
+    "class_type": "SamplerCustomAdvanced",
+    "_meta": {
+      "title": "SamplerCustomAdvanced",
+      "cnr_id": "comfy-core",
+      "ver": "0.47.0"
+    }
+  },
+  "80:15": {
+    "inputs": {
+      "samples": [
+        "80:3",
+        0
+      ],
+      "vae": [
+        "80:14",
+        0
+      ]
+    },
+    "class_type": "VAEDecode",
+    "_meta": {
+      "title": "VAE Decode",
+      "cnr_id": "comfy-core",
+      "ver": "0.47.0"
+    }
+  }
+}

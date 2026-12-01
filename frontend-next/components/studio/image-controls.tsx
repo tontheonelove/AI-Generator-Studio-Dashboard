@@ -23,7 +23,9 @@ const NO_LORA_MODELS = [
   'Flux3 Klein Image Distilled (16Step)',
   'Moss Image SFT',
   'Minimax H3 Image',
-  'P-H3-Image',   // ✅ เพิ่ม
+  'P-H3-Image',
+  'SenseNova_u16',
+  'ming_image_0.2_design',   // ✅ เพิ่ม
   'Ideogram 4',
 ];
 
@@ -31,11 +33,11 @@ const UPSAMPLER_MODELS = [
   'Flux3 Image Base (50Step)',
   'Flux3 Klein Image Distilled (16Step)',
   'Moss Image SFT',
-  'P-H3-Image',   // ✅ เพิ่ม
+  'P-H3-Image',
 ];
 
 // ✅ โมเดลที่มี Turbo Mode (สลับ Base/Turbo LoRA)
-const TURBO_MODELS = ['Minimax H3 Image'];
+const TURBO_MODELS = ['Minimax H3 Image', 'SenseNova_u16'];
 
 // ✅ Prompt template สำหรับ Qwen 2.1 (structured format)
 const QWEN_21_PROMPT_TEMPLATE = `主題：
@@ -88,8 +90,11 @@ export function ImageControls({ onLoading, onResult }: TabProps) {
   const isFlux3 = isFlux3Base || isFlux3Distilled;
   const isMossSFT = model === 'Moss Image SFT';
   const isMinimaxH3Image = model === 'Minimax H3 Image';
-  const isPH3Image = model === 'P-H3-Image';   // ✅ เพิ่ม
+  const isPH3Image = model === 'P-H3-Image';
+  const isSenseNova = model === 'SenseNova_u16';
+  const isMingDesign = model === 'ming_image_0.2_design';   // ✅ เพิ่ม
   const isUpsamplerModel = UPSAMPLER_MODELS.includes(model);
+  const isTurboModel = TURBO_MODELS.includes(model);
 
   useEffect(() => {
     if (supportsLora) {
@@ -102,7 +107,6 @@ export function ImageControls({ onLoading, onResult }: TabProps) {
 
   // ✅ ตั้ง Upsampler / Turbo default เมื่อเปลี่ยนโมเดล
   useEffect(() => {
-    // P-H3-Image: workflow default switch=true → เปิด Upsampler เป็น default
     if (model === 'Flux3 Klein Image Distilled (16Step)' || model === 'P-H3-Image') {
       setUseUpsampler(true);
     } else {
@@ -159,12 +163,16 @@ export function ImageControls({ onLoading, onResult }: TabProps) {
              isFlux3Distilled ? 'Generating (16 Steps - Balanced)...' :
              isMossSFT ? 'Generating Moss (25 Steps)...' :
              isPH3Image ? 'Generating P-H3 (8 Steps)...' :
+             isSenseNova ? (useTurbo ? 'Generating SenseNova (8 Steps Turbo + Self-Correct)...' : 'Generating SenseNova (50 Steps + Self-Correct)...') :
+             isMingDesign ? 'Generating Design (12 Steps)...' :
              isMinimaxH3Image ? (useTurbo ? 'Generating (8 Steps - Turbo)...' : 'Generating (30 Steps - High Quality)...') :
              'Generating...',
       detail: isFlux3Base ? 'This may take 2-4 minutes...' :
               isFlux3Distilled ? 'This may take 1-2 minutes...' :
               isMossSFT ? 'This may take 1-2 minutes...' :
               isPH3Image ? '8-step manual sigmas - fast...' :
+              isSenseNova ? 'Self-correction loop 5 iterations - please wait...' :
+              isMingDesign ? 'Typography-focused rendering...' :
               isMinimaxH3Image ? (useTurbo ? 'Turbo mode - very fast...' : 'This may take 2-3 minutes...') :
               'Please wait'
     });
@@ -179,7 +187,7 @@ export function ImageControls({ onLoading, onResult }: TabProps) {
         lora_filename: lora?.filename ?? '',
         lora_strength: lora?.strength ?? 0,
         use_upsampler: isUpsamplerModel ? useUpsampler : false,
-        turbo_mode: TURBO_MODELS.includes(model) ? useTurbo : false,
+        turbo_mode: isTurboModel ? useTurbo : false,
         mode: 'generate',
       }, controller.signal)) {
 
@@ -307,11 +315,28 @@ export function ImageControls({ onLoading, onResult }: TabProps) {
         </div>
       )}
 
-      {/* ✅ P-H3-Image Info Banner */}
+      {/* P-H3-Image Info Banner */}
       {isPH3Image && (
         <div className="rounded-lg border border-fuchsia-700/30 bg-fuchsia-900/20 p-2.5 text-xs text-fuchsia-300">
           <span className="mr-1">🌸</span>
           <strong>P-H3-Image:</strong> 8-step (Manual Sigmas) บนฐาน MiniMax H3 + LoRA เฉพาะ — Upsampler เปิดเป็น default แนะนำพิมพ์ prompt สั้นๆ แล้วให้ AI ขยายรายละเอียด
+        </div>
+      )}
+
+      {/* SenseNova Info Banner */}
+      {isSenseNova && (
+        <div className="rounded-lg border border-indigo-700/30 bg-indigo-900/20 p-2.5 text-xs text-indigo-300">
+          <span className="mr-1">🧠</span>
+          <strong>SenseNova U1-6:</strong> MoT 8B + Self-Correction Loop 5 รอบ — ปิด Turbo = 50 steps CFG 4 (คุณภาพสูงสุด), เปิด Turbo = LoRA 8 steps CFG 1 (เร็วมาก) | ช้ากว่าโมเดลอื่นเพราะแก้ภาพเองทุกรอบ
+        </div>
+      )}
+
+      {/* ✅ Ming Design Info Banner */}
+      {isMingDesign && (
+        <div className="rounded-lg border border-orange-700/30 bg-orange-900/20 p-2.5 text-xs text-orange-300">
+          <span className="mr-1">🎨</span>
+          <strong>Ming Image 0.2 Design:</strong> โมเดลสาย Design/Typography 12 steps — เก่งโปสเตอร์, เว็บเลย์เอาต์, โลโก้
+          | ใส่ข้อความที่ต้องการให้เรนเดอร์ในเครื่องหมายคำพูด <code className="rounded bg-slate-900/50 px-1">&quot;...&quot;</code> และบรรยายตำแหน่งเลย์เอาต์ทีละส่วน
         </div>
       )}
 
@@ -359,21 +384,28 @@ export function ImageControls({ onLoading, onResult }: TabProps) {
           )}
         </div>
         <Textarea
-          rows={isQwen21 ? 12 : 4}
+          rows={isQwen21 ? 12 : isMingDesign ? 8 : 4}
           value={prompt}
           onChange={(e) => setPrompt(e.target.value)}
           placeholder={
             isQwen21
               ? "Use structured format or click 'Load Template'..."
-              : isUpsamplerModel
-                ? "Describe your image (short prompts will be auto-expanded if Upsampler is ON)..."
-                : "Describe..."
+              : isMingDesign
+                ? 'Describe the design layout section by section... Put exact text in "quotes"... e.g., A vintage poster with the headline "SALE 50%" ...'
+                : isUpsamplerModel
+                  ? "Describe your image (short prompts will be auto-expanded if Upsampler is ON)..."
+                  : "Describe..."
           }
           className={isQwen21 ? "font-mono text-xs" : ""}
         />
         {isQwen21 && (
           <p className="text-[10px] text-slate-500">
             💡 Qwen 2.1 works best with structured prompts (主題, 主体, 人物, etc.)
+          </p>
+        )}
+        {isMingDesign && (
+          <p className="text-[10px] text-slate-500">
+            💡 Ming Design works best with long, section-by-section layout descriptions and exact quoted text
           </p>
         )}
       </div>
@@ -402,8 +434,8 @@ export function ImageControls({ onLoading, onResult }: TabProps) {
         </button>
       )}
 
-      {/* Turbo Mode Toggle (Minimax H3 Image) */}
-      {isMinimaxH3Image && (
+      {/* Turbo Mode Toggle (Minimax H3 Image + SenseNova) */}
+      {isTurboModel && (
         <button
           type="button"
           onClick={() => setUseTurbo((v) => !v)}
@@ -417,7 +449,7 @@ export function ImageControls({ onLoading, onResult }: TabProps) {
             ⚡ <strong>Turbo 8-Step Mode</strong>
             <br />
             <span className="text-[10px] opacity-80">
-              เปิด = ใช้ Turbo LoRA (เร็วมาก ~8 steps) | ปิด = Base model (คุณภาพสูงสุด 30 steps)
+              เปิด = Turbo LoRA (8 steps, CFG 1 - เร็วมาก) | ปิด = Base model (คุณภาพสูงสุด)
             </span>
           </span>
           <span className={`ml-2 shrink-0 rounded-full px-2 py-1 text-[10px] font-semibold ${useTurbo ? 'bg-amber-600 text-white' : 'bg-slate-700 text-slate-300'}`}>
@@ -477,17 +509,23 @@ export function ImageControls({ onLoading, onResult }: TabProps) {
                   ? 'from-lime-500 to-green-600 hover:from-lime-400 hover:to-green-500'
                   : isPH3Image
                     ? 'from-fuchsia-500 to-purple-600 hover:from-fuchsia-400 hover:to-purple-500'
-                    : isMinimaxH3Image
-                      ? 'from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500'
-                      : isTurbo8
-                        ? 'from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500'
-                        : 'from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500'
+                    : isSenseNova
+                      ? 'from-indigo-500 to-violet-600 hover:from-indigo-400 hover:to-violet-500'
+                      : isMingDesign
+                        ? 'from-orange-500 to-rose-600 hover:from-orange-400 hover:to-rose-500'
+                        : isMinimaxH3Image
+                          ? 'from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500'
+                          : isTurbo8
+                            ? 'from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500'
+                            : 'from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500'
         } ${isGenerating ? 'opacity-60 cursor-not-allowed' : ''}`}>
         {isGenerating ? '⏳ Generating...' :
          isFlux3Base ? '✨ Generate Masterpiece (High Quality)' :
          isFlux3Distilled ? '✨ Generate Masterpiece (Balanced)' :
          isMossSFT ? '🌿 Generate Moss Image' :
          isPH3Image ? '🌸 Generate P-H3 Image' :
+         isSenseNova ? '🧠 Generate SenseNova' :
+         isMingDesign ? '🎨 Generate Design' :
          isMinimaxH3Image ? '🎬 Generate with MiniMax H3' :
          '✨ Generate Masterpiece'}
       </Button>
