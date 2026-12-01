@@ -11,7 +11,7 @@
   - 🎉 Support RUNPOD 
   - 🛠️ Added Setting Connection Menu
 ---
-<img src=ex2.jpg/>
+<img src=ex2.png/>
 
 
 # Feature
